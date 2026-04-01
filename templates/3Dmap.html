@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Map Visualization - Takci</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- MapLibre GL JS -->
+  <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+  <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+  <!-- Deck.GL -->
+  <script src="https://unpkg.com/deck.gl@8.9.0/dist.min.js"></script>
+  <script src="https://unpkg.com/@deck.gl/mapbox@8.9.0/dist.min.js"></script>
+
+  <style>
+    :root {
+      --yellow: #FFD600;
+      --yellow-dark: #F5C200;
+      --black: #0D0D0D;
+      --dark: #1A1A1A;
+      --white: #FFFFFF;
+      --text-muted: #999;
+      --uber-black: #000000;
+      --ola-green: #d4e157;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 8px 0;
+      position: relative;
+      z-index: 2000;
+    }
+    .top-bar .tb-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .info-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+    .top-bar .info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .info-item a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--black) !important;
+      padding: 0;
+      border-bottom: 3px solid var(--yellow);
+      position: relative;
+      z-index: 1999;
+    }
+    .navbar-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 0.08em;
+      color: var(--yellow) !important;
+      line-height: 1;
+    }
+    .navbar-brand span { color: var(--white); }
+
+    .navbar-nav .nav-link {
+      color: var(--white) !important;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 28px 14px !important;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 14px; right: 14px;
+      height: 3px;
+      background: var(--yellow);
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+    .navbar-nav .nav-link:hover { color: var(--yellow) !important; }
+    .navbar-nav .nav-link:hover::after { transform: scaleX(1); }
+    .navbar-nav .nav-link.active {
+      color: var(--yellow) !important;
+    }
+    .navbar-nav .nav-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .navbar-toggler { border-color: var(--yellow); }
+    .navbar-toggler-icon { filter: invert(1); }
+
+    .btn-book {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: none;
+      padding: 12px 24px;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
+    .btn-book:hover {
+      background: var(--yellow-dark);
+      color: var(--black);
+      transform: translateY(-1px);
+    }
+
+    /* Map Container */
+    #mapContainer { 
+      width: 100%; 
+      height: calc(100vh - 140px);
+      position: absolute;
+      top: 140px;
+      left: 0;
+    }
+
+    /* Filter Sidebar */
+    .filter-sidebar {
+      position: absolute;
+      top: 140px;
+      left: 0;
+      width: 320px;
+      height: calc(100vh - 140px);
+      background: rgba(26, 26, 26, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 24px;
+      z-index: 1000;
+      overflow-y: auto;
+      border-right: 1px solid rgba(255,214,0,0.3);
+      box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+    }
+    .filter-sidebar h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+      color: var(--yellow);
+      text-align: left;
+      font-weight: 500;
+      border-bottom: 2px solid rgba(255,214,0,0.3);
+      padding-bottom: 12px;
+    }
+    .filter-section {
+      margin-bottom: 24px;
+    }
+    .filter-section h3 {
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      color: var(--yellow);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    .filter-section select,
+    .filter-section button {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 4px 0;
+      border-radius: 4px;
+      border: 1px solid #333;
+      background: #222;
+      color: var(--white);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Barlow', sans-serif;
+    }
+    .filter-section select:hover,
+    .filter-section button:hover {
+      border-color: var(--yellow);
+      background: #333;
+    }
+    .filter-section button.active {
+      background: var(--yellow);
+      color: var(--black);
+      border-color: var(--yellow);
+      font-weight: 600;
+    }
+    
+    .service-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .service-btns button {
+      flex: 1;
+    }
+    .filter-section button.uber-btn.active { 
+      background: var(--uber-black); 
+      color: var(--white); 
+      border-color: var(--uber-black);
+    }
+    .filter-section button.ola-btn.active { 
+      background: var(--ola-green); 
+      color: var(--black); 
+      border-color: var(--ola-green);
+    }
+    
+    /* Stats Panel */
+    .stats-panel {
+      position: absolute;
+      top: 164px;
+      right: 24px;
+      background: rgba(26, 26, 26, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 8px;
+      z-index: 1000;
+      min-width: 250px;
+      border: 1px solid rgba(255,214,0,0.3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .stats-panel h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: var(--yellow);
+      border-bottom: 1px solid rgba(255,214,0,0.3);
+      padding-bottom: 8px;
+      font-weight: 500;
+    }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.8);
+    }
+    .stat-value {
+      font-weight: 600;
+      color: var(--yellow);
+    }
+    
+    /* Tooltip styling */
+    .deck-tooltip {
+      position: absolute;
+      z-index: 10000;
+      pointer-events: none;
+      background: rgba(26, 26, 26, 0.95);
+      color: var(--white);
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+      border: 1px solid rgba(255,214,0,0.3);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      font-family: 'Barlow', sans-serif;
+    }
+    .deck-tooltip strong {
+      color: var(--yellow);
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .filter-sidebar {
+        width: 280px;
+      }
+      .stats-panel {
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="container-fluid">
+    <div class="tb-inner">
+      <div class="info-items">
+        <div class="info-item">
+          <i class="bi bi-clock-fill"></i>
+          <span>Mon – Fri &nbsp;|&nbsp; 8:00am – 10:00pm</span>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-envelope-fill"></i>
+          <a href="mailto:info@takci.com">info@takci.com</a>
+        </div>
+      </div>
+      <div class="info-item">
+        <i class="bi bi-telephone-fill"></i>
+        <span>+256 2456 36547</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">TAK<span>CI</span></a>
+
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about">About Us</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Dashboard
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown" style="background: var(--dark); border-color: var(--yellow);">
+              <li><a class="dropdown-item" href="/dashboard" style="color: var(--white); font-weight: 500;">Overview</a></li>
+              <li><a class="dropdown-item" href="/ola" style="color: var(--white); font-weight: 500;">Ola Analytics</a></li>
+              <li><a class="dropdown-item" href="/uber" style="color: var(--white); font-weight: 500;">Uber Analytics</a></li>
+              <li><a class="dropdown-item" href="/Comparison" style="color: var(--white); font-weight: 500;">Comparison</a></li>
+              <li><a class="dropdown-item" href="/3dmap" style="color: var(--white); font-weight: 500;">3D Map</a></li>
+            </ul>
+          </li>
+        </ul>
+        <a href="/Sign_in" class="btn-book ms-lg-3">Sign In</a>
+        <a href="/Sign_up" class="btn-book ms-lg-3">Sign Up</a>
+    </div>
+  </div>
+</nav>
+
+    <div class="filter-sidebar">
+        <h2>🗺️ 3D MAP ANALYTICS</h2>
+        
+        <div class="filter-section">
+            <h3>🚗 Select Service</h3>
+            <div class="service-btns">
+                <button class="uber-btn active" id="btnUber" onclick="toggleService('uber')">Uber</button>
+                <button class="ola-btn active" id="btnOla" onclick="toggleService('ola')">Ola</button>
+            </div>
+        </div>
+        
+        <div class="filter-section">
+            <h3>📍 Route Search</h3>
+            <select id="pickupSelect" onchange="applyFilters()">
+                <option value="all">Any Pickup Location</option>
+            </select>
+            <select id="dropSelect" onchange="applyFilters()">
+                <option value="all">Any Drop Location</option>
+            </select>
+        </div>
+        
+        <div class="filter-section">
+            <h3>⏰ Time Range</h3>
+            <select id="timeRangeSelect" onchange="applyFilters()">
+                <option value="all">All Time</option>
+                <option value="morning">Morning (6 AM - 12 PM)</option>
+                <option value="afternoon">Afternoon (12 PM - 5 PM)</option>
+                <option value="evening">Evening (5 PM - 9 PM)</option>
+                <option value="night">Night (9 PM - 6 AM)</option>
+            </select>
+        </div>
+        
+        <div class="filter-section">
+            <h3>🚙 Vehicle Type</h3>
+            <select id="vehicleSelect" onchange="applyFilters()">
+                <option value="all">All Vehicles</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="mapContainer"></div>
+    
+    <!-- Tooltip -->
+    <div id="tooltip" class="deck-tooltip"></div>
+    
+    <!-- Stats Panel -->
+    <div class="stats-panel">
+        <h3>📊 REAL-TIME STATS</h3>
+        <div class="stat-item"><span>Total Rides:</span><span class="stat-value" id="totalRides">0</span></div>
+        <div class="stat-item"><span>Uber Rides:</span><span class="stat-value" id="uberRides">0</span></div>
+        <div class="stat-item"><span>Ola Rides:</span><span class="stat-value" id="olaRides">0</span></div>
+        <div class="stat-item"><span>Active Routes:</span><span class="stat-value" id="activeRoutes">0</span></div>
+    </div>
+    
+    <!-- Data passing from Flask safely without breaking text editors -->
+    <script id="allDataJson" type="application/json">{{ all_data | safe }}</script>
+    <script id="locationCoordsJson" type="application/json">{{ location_coords | safe }}</script>
+    
+    <script>
+        // Data from Flask backend
+        const allData = JSON.parse(document.getElementById('allDataJson').textContent);
+        const locationCoords = JSON.parse(document.getElementById('locationCoordsJson').textContent);
+        
+        // -------------------------------------------------------------
+        // MAPLIBRE SETUP (Realistic Light Theme - Carto Voyager)
+        // -------------------------------------------------------------
+        const map = new maplibregl.Map({
+            container: 'mapContainer',
+            // Carto Voyager is a realistic street map style, highly similar to Google Maps
+            style: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+            center: [77.2090, 28.6139], // Delhi Center
+            zoom: 10,
+            pitch: 40,
+            bearing: -5
+        });
+
+        // Add standard navigation controls (zoom, compass) exactly like Google Maps
+        map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+
+        // Initialize Deck.gl overlay
+        let deckOverlay;
+        const {MapboxOverlay} = deck;
+
+        map.on('load', () => {
+            deckOverlay = new MapboxOverlay({
+                interleaved: true,
+                layers: []
+            });
+            map.addControl(deckOverlay);
+            populateVehicleTypes();
+            populateLocations();
+            renderVisualization();
+        });
+        
+        // -------------------------------------------------------------
+        // APPLICATION LOGIC
+        // -------------------------------------------------------------
+        let currentState = {
+            uber: true,
+            ola: true,
+            timeRange: 'all',
+            vehicle: 'all',
+            pickup: 'all',
+            drop: 'all'
+        };
+
+        function populateLocations() {
+            // Include ALL locations from the locationCoords keys
+            const locations = Object.keys(locationCoords).sort();
+            const pSelect = document.getElementById('pickupSelect');
+            const dSelect = document.getElementById('dropSelect');
+            locations.forEach(loc => {
+                const optP = document.createElement('option');
+                optP.value = loc; optP.textContent = loc;
+                pSelect.appendChild(optP);
+                
+                const optD = document.createElement('option');
+                optD.value = loc; optD.textContent = loc;
+                dSelect.appendChild(optD);
+            });
+        }
+
+        function populateVehicleTypes() {
+            const vehicleSet = new Set();
+            allData.forEach(d => { if (d.vehicle_type) vehicleSet.add(d.vehicle_type); });
+            const select = document.getElementById('vehicleSelect');
+            vehicleSet.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v; opt.textContent = v;
+                select.appendChild(opt);
+            });
+        }
+
+        function toggleService(service) {
+            currentState[service] = !currentState[service];
+            document.getElementById('btn' + service.charAt(0).toUpperCase() + service.slice(1)).classList.toggle('active');
+            renderVisualization();
+        }
+
+        function setVisualization(type) {
+            // Removed mode buttons logic, map will automatically jump
+        }
+
+        function applyFilters() {
+            currentState.timeRange = document.getElementById('timeRangeSelect').value;
+            currentState.vehicle = document.getElementById('vehicleSelect').value;
+            currentState.pickup = document.getElementById('pickupSelect').value;
+            currentState.drop = document.getElementById('dropSelect').value;
+            
+            // Adjust pitch based on route selection for realism
+            if (currentState.pickup !== 'all' || currentState.drop !== 'all') {
+                map.easeTo({pitch: 30, duration: 1000});
+            } else {
+                map.easeTo({pitch: 15, duration: 1000}); 
+            }
+            
+            renderVisualization();
+        }
+
+        function getFilteredData() {
+            return allData.filter(d => {
+                if (d.service === 'uber' && !currentState.uber) return false;
+                if (d.service === 'ola' && !currentState.ola) return false;
+                
+                if (currentState.timeRange !== 'all') {
+                    const h = d.hour;
+                    if (currentState.timeRange === 'morning' && (h < 6 || h >= 12)) return false;
+                    if (currentState.timeRange === 'afternoon' && (h < 12 || h >= 17)) return false;
+                    if (currentState.timeRange === 'evening' && (h < 17 || h >= 21)) return false;
+                    if (currentState.timeRange === 'night' && (h >= 6 && h < 21)) return false;
+                }
+                
+                if (currentState.vehicle !== 'all' && d.vehicle_type !== currentState.vehicle) return false;
+                if (currentState.pickup !== 'all' && d.pickup !== currentState.pickup) return false;
+                if (currentState.drop !== 'all' && d.drop !== currentState.drop) return false;
+                return true;
+            });
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalRides').textContent = data.length.toLocaleString();
+            document.getElementById('uberRides').textContent = data.filter(d => d.service==='uber').length.toLocaleString();
+            document.getElementById('olaRides').textContent = data.filter(d => d.service==='ola').length.toLocaleString();
+        }
+
+        // -------------------------------------------------------------
+        // RENDERING WITH DECK.GL
+        // -------------------------------------------------------------
+        function renderVisualization() {
+            if(!deckOverlay) return;
+            
+            const data = getFilteredData();
+            updateStats(data);
+            
+            let deckLayers = [];
+            const tooltip = document.getElementById('tooltip');
+            
+            // ALWAYS SHOW HIGHLIGHT PICKUP AREAS LIKE GOOGLE MAPS COVERAGE ZONES
+            const areaData = [];
+            const demand = {};
+            data.forEach(d => {
+                if (d.pickup && locationCoords[d.pickup]) {
+                    if (!demand[d.pickup]) {
+                        demand[d.pickup] = {
+                            location: d.pickup,
+                            position: [locationCoords[d.pickup][1], locationCoords[d.pickup][0]], // Lon, Lat
+                            count: 0
+                        };
+                    }
+                    demand[d.pickup].count++;
+                }
+            });
+            for(let key in demand) areaData.push(demand[key]);
+            
+            // Use a ScatterplotLayer to draw large, shaded "Area Coverage" geometric circles
+            // similar to Google Maps area polygons
+            deckLayers.push(new deck.ScatterplotLayer({
+                id: 'coverage-areas',
+                data: areaData,
+                pickable: true,
+                opacity: 0.6,
+                stroked: true,
+                filled: true,
+                radiusScale: 1,
+                radiusMinPixels: 10,
+                radiusMaxPixels: 150,
+                lineWidthMinPixels: 2,
+                getPosition: d => d.position,
+                // Area coverage radius grows slightly with count but covers ~1500 meters roughly by default
+                getRadius: d => 1000 + Math.sqrt(d.count) * 100, 
+                getFillColor: [26, 115, 232, 50], // Google Blue, transparent
+                getLineColor: [26, 115, 232, 255], // Solid border
+                onHover: ({object, x, y}) => {
+                    if (object) {
+                        tooltip.style.display = 'block';
+                        tooltip.style.left = x + 'px';
+                        tooltip.style.top = y + 'px';
+                        tooltip.innerHTML = `<strong>📍 ${object.location} Area</strong><br>Total Pickups here: ${object.count}`;
+                    } else {
+                        tooltip.style.display = 'none';
+                    }
+                }
+            }));
+            
+            // IF pickup or drop are selected, draw the highlighted route arcs
+            if (currentState.pickup !== 'all' || currentState.drop !== 'all') {
+                const arcData = [];
+                const counts = {};
+                data.forEach(d => {
+                    if (d.pickup && d.drop && locationCoords[d.pickup] && locationCoords[d.drop]) {
+                        const key = `${d.pickup}-${d.drop}-${d.service}`;
+                        if (!counts[key]) {
+                            counts[key] = {
+                                service: d.service,
+                                source: [locationCoords[d.pickup][1], locationCoords[d.pickup][0]],
+                                target: [locationCoords[d.drop][1], locationCoords[d.drop][0]],
+                                in_count: 0
+                            };
+                        }
+                        counts[key].in_count++;
+                    }
+                });
+                for(let key in counts) arcData.push(counts[key]);
+                
+                deckLayers.push(new deck.ArcLayer({
+                    id: 'realistic-routes',
+                    data: arcData,
+                    getSourcePosition: d => d.source,
+                    getTargetPosition: d => d.target,
+                    // Different colors: Uber => Black, Ola => Yellow/Lime
+                    getSourceColor: d => d.service === 'uber' ? [0, 0, 0, 200] : [205, 220, 57, 200],
+                    getTargetColor: d => d.service === 'uber' ? [50, 50, 50, 200] : [175, 180, 43, 200],
+                    getWidth: d => Math.max(3, Math.min(d.in_count, 10)),
+                    getHeight: 0.1, // Flat arcs that look like paths on the map
+                    pickable: true,
+                    onHover: ({object, x, y}) => {
+                        if (object) {
+                            tooltip.style.display = 'block';
+                            tooltip.style.left = x + 'px';
+                            tooltip.style.top = y + 'px';
+                            tooltip.innerHTML = `<strong>🚗 Route Traffic (${object.service})</strong><br>Rides: ${object.in_count}`;
+                        } else {
+                            tooltip.style.display = 'none';
+                        }
+                    }
+                }));
+            }
+            
+            document.getElementById('activeRoutes').textContent = areaData.length;
+
+            deckOverlay.setProps({ layers: deckLayers });
+        }
+    </script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

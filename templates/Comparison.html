@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber vs Ola Comparison - Takci</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --yellow: #FFD600;
+      --yellow-dark: #F5C200;
+      --black: #0D0D0D;
+      --dark: #1A1A1A;
+      --white: #FFFFFF;
+      --text-muted: #999;
+      --uber-blue: #000000;
+      --ola-red: #E40000;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 8px 0;
+    }
+    .top-bar .tb-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .info-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+    .top-bar .info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .info-item a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--black) !important;
+      padding: 0;
+      border-bottom: 3px solid var(--yellow);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+    .navbar-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 0.08em;
+      color: var(--yellow) !important;
+      line-height: 1;
+    }
+    .navbar-brand span { color: var(--white); }
+
+    .navbar-nav .nav-link {
+      color: var(--white) !important;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 28px 14px !important;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 14px; right: 14px;
+      height: 3px;
+      background: var(--yellow);
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+    .navbar-nav .nav-link:hover { color: var(--yellow) !important; }
+    .navbar-nav .nav-link:hover::after { transform: scaleX(1); }
+
+    .navbar-toggler { border-color: var(--yellow); }
+    .navbar-toggler-icon { filter: invert(1); }
+
+    .btn-book {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: none;
+      padding: 12px 24px;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
+    .btn-book:hover {
+      background: var(--yellow-dark);
+      color: var(--black);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 60vh;
+      background: linear-gradient(160deg, var(--black) 55%, var(--yellow) 55%);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 100px 0 60px;
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 40px; height: 2px;
+      background: var(--yellow);
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    .hero-title .accent { color: var(--yellow); }
+
+    /* Comparison Section */
+    .comparison-section {
+      background: var(--dark);
+      padding: 80px 0;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .section-label::before {
+      content: '';
+      width: 36px; height: 2px;
+      background: var(--yellow);
+      display: inline-block;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: 0.05em;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+    .section-title .accent { color: var(--yellow); }
+
+    /* Brand Cards */
+    .brand-comparison {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+    .brand-card {
+      flex: 1;
+      background: #222;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .brand-card:hover {
+      transform: translateY(-6px);
+    }
+    .uber-card {
+      border-top: 4px solid var(--uber-blue);
+    }
+    .ola-card {
+      border-top: 4px solid var(--ola-red);
+    }
+    .brand-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+    .uber-logo { color: var(--uber-blue); }
+    .ola-logo { color: var(--ola-red); }
+    .brand-stats {
+      margin: 20px 0;
+    }
+    .stat-item {
+      margin: 10px 0;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.7);
+    }
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    /* Graph Selector */
+    .graph-selector {
+      display: inline-block;
+      background: rgba(34, 34, 34, 0.8);
+      border-radius: 50px;
+      padding: 8px;
+      border: 1px solid rgba(255, 214, 0, 0.3);
+    }
+    .btn-graph {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      border: none;
+      padding: 12px 20px;
+      margin: 0 2px;
+      border-radius: 40px;
+      font-family: 'Barlow', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-graph:hover {
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+    .btn-graph.active {
+      background: var(--yellow);
+      color: var(--black);
+      box-shadow: 0 4px 15px rgba(255, 214, 0, 0.4);
+    }
+    .btn-graph::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    .btn-graph:hover::before {
+      transform: translateX(100%);
+    }
+    
+    /* Chart Wrapper */
+    .chart-wrapper {
+      position: relative;
+      min-height: 500px;
+    }
+    
+    /* Chart Containers */
+    .chart-container {
+      background: #222;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: 30px;
+      display: none;
+      animation: fadeInUp 0.5s ease forwards;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .chart-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+      border-color: rgba(255,214,0,0.5);
+    }
+    .chart-container.active {
+      display: block;
+    }
+    
+    .chart-header {
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .chart-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--white);
+      margin-bottom: 15px;
+      letter-spacing: 0.05em;
+    }
+    .chart-description {
+      color: rgba(255,255,255,0.8);
+      line-height: 1.7;
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+    }
+    
+    /* Chart Meta Info */
+    .chart-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 15px;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,214,0,0.1);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--yellow);
+      border: 1px solid rgba(255,214,0,0.2);
+    }
+    .meta-item i {
+      font-size: 1rem;
+    }
+    
+    .chart-content {
+      min-height: 400px;
+      width: 100%;
+    }
+    
+    /* Ensure Plotly charts take full width */
+    .chart-content .plotly {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    
+    .chart-content svg, 
+    .chart-content canvas {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    
+    /* Override Plotly default margins */
+    .chart-content .plotly .main-svg {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    
+    .js-plotly-plot .plotly {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    
+    /* Ensure chart fills container */
+    .chart-container .js-plotly-plot {
+      width: 100% !important;
+      height: 450px !important;
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Loading Animation */
+    .chart-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 400px;
+      color: rgba(255,255,255,0.5);
+    }
+    .loading-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .loading-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--yellow);
+      border-radius: 50%;
+      animation: bounce 1.5s infinite;
+    }
+    .loading-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .loading-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    /* Ripple Effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 214, 0, 0.4);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .graph-selector {
+        width: 100%;
+        padding: 4px;
+      }
+      .btn-graph {
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        margin: 2px;
+      }
+      .chart-meta {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .meta-item {
+        justify-content: center;
+      }
+    }
+
+    /* Features Comparison */
+    .features-table {
+      background: #222;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .table-header {
+      background: #2a2a2a;
+      padding: 15px 20px;
+      font-weight: 600;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .feature-row {
+      display: flex;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .feature-row:last-child {
+      border-bottom: none;
+    }
+    .feature-category {
+      flex: 2;
+      padding: 15px 20px;
+      background: #2a2a2a;
+      font-weight: 500;
+    }
+    .feature-cell {
+      flex: 1;
+      padding: 15px 20px;
+      text-align: center;
+    }
+    .feature-check {
+      color: #4CAF50;
+      font-size: 1.2rem;
+    }
+    .feature-cross {
+      color: #F44336;
+      font-size: 1.2rem;
+    }
+
+    /* Footer */
+    footer {
+      background: #111;
+      padding: 24px 0;
+      border-top: 3px solid var(--yellow);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    footer a { color: var(--yellow); text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .brand-comparison {
+        flex-direction: column;
+      }
+      .hero { padding: 80px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="container">
+    <div class="tb-inner">
+      <div class="info-items">
+        <div class="info-item">
+          <i class="bi bi-clock-fill"></i>
+          <span>Mon – Fri &nbsp;|&nbsp; 8:00am – 10:00pm</span>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-envelope-fill"></i>
+          <a href="mailto:info@takci.com">info@takci.com</a>
+        </div>
+      </div>
+      <div class="info-item">
+        <i class="bi bi-telephone-fill"></i>
+        <span>+256 2456 36547</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/">TAK<span>CI</span></a>
+
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about">About Us</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Dashboard
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown" style="background: var(--dark); border-color: var(--yellow);">
+              <li><a class="dropdown-item" href="/dashboard" style="color: var(--white); font-weight: 500;">Overview</a></li>
+              <li><a class="dropdown-item" href="/ola" style="color: var(--white); font-weight: 500;">Ola Analytics</a></li>
+              <li><a class="dropdown-item" href="/uber" style="color: var(--white); font-weight: 500;">Uber Analytics</a></li>
+              <li><a class="dropdown-item" href="/Comparison" style="color: var(--white); font-weight: 500;">Comparison</a></li>
+              <li><a class="dropdown-item" href="/3dmap" style="color: var(--white); font-weight: 500;">3D Map</a></li>
+            </ul>
+          </li>
+        </ul>
+        <a href="/Sign_in" class="btn-book ms-lg-3">Sign In</a>
+        <a href="/Sign_up" class="btn-book ms-lg-3">Sign Up</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <div class="hero-eyebrow">Side-by-Side Analysis</div>
+        <h1 class="hero-title">UBER VS <span class="accent">OLA</span></h1>
+        <p class="lead" style="color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto;">
+          Comprehensive comparison of India's leading ride-hailing platforms
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Stats Comparison -->
+<section class="comparison-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Market Overview</div>
+      <h2 class="section-title">PLATFORM <span class="accent">COMPARISON</span></h2>
+    </div>
+    
+    <div class="brand-comparison">
+      <div class="brand-card uber-card">
+        <div class="brand-logo uber-logo">UBER</div>
+        <div class="brand-stats">
+          <div class="stat-item">
+            <div class="stat-label">Market Share</div>
+            <div class="stat-value">45%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Active Drivers</div>
+            <div class="stat-value">25K+</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Avg Rating</div>
+            <div class="stat-value">4.6★</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="brand-card ola-card">
+        <div class="brand-logo ola-logo">OLA</div>
+        <div class="brand-stats">
+          <div class="stat-item">
+            <div class="stat-label">Market Share</div>
+            <div class="stat-value">55%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Active Drivers</div>
+            <div class="stat-value">32K+</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Avg Rating</div>
+            <div class="stat-value">4.4★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graph Navigation -->
+    <div class="text-center mb-5">
+      <div class="section-label">Interactive Analytics</div>
+      <h2 class="section-title">PLATFORM <span class="accent">COMPARISONS</span></h2>
+      <p style="color: rgba(255,255,255,0.7); max-width: 700px; margin: 0 auto 30px;">
+        Explore detailed comparisons between Uber and Ola with interactive visualizations
+      </p>
+      
+      <!-- Graph Selector Buttons -->
+      <div class="graph-selector mb-4">
+        <div class="btn-group" role="group" aria-label="Graph selector">
+          <button type="button" class="btn-graph active" data-graph="graph1">.Hourly Demand</button>
+          <button type="button" class="btn-graph" data-graph="graph2">.Pickup Analysis</button>
+          <button type="button" class="btn-graph" data-graph="graph3">.Cancellations</button>
+          <button type="button" class="btn-graph" data-graph="graph4">.Distance Trends</button>
+          <button type="button" class="btn-graph" data-graph="graph5">.Payment Methods</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single Chart Container -->
+    <div class="chart-wrapper">
+      <!-- Graph 1: Hourly Demand -->
+      <div class="chart-container active" id="graph1-container">
+        <div class="chart-header">
+          <h3 class="chart-title">Hourly Demand Comparison</h3>
+          <p class="chart-description">
+            Analyze ride demand patterns throughout the day comparing Uber and Ola services.
+            Observe peak hours, weekday vs weekend trends, and service utilization patterns.
+          </p>
+          <div class="chart-meta">
+            <span class="meta-item"><i class="bi bi-graph-up"></i> Real-time Data</span>
+            <span class="meta-item"><i class="bi bi-filter"></i> Interactive Filters</span>
+            <span class="meta-item"><i class="bi bi-lightning"></i> Dynamic Updates</span>
+          </div>
+        </div>
+        <div class="chart-content">
+          <div id="graph1">{{ graph|safe }}</div>
+        </div>
+      </div>
+      
+      <!-- Graph 2: Pickup Location Analysis -->
+      <div class="chart-container" id="graph2-container">
+        <div class="chart-header">
+          <h3 class="chart-title">Pickup Location Analysis</h3>
+          <p class="chart-description">
+            Compare vehicle type distribution across different pickup locations for both platforms.
+            Identify popular zones and service preferences in various geographical areas.
+          </p>
+          <div class="chart-meta">
+            <span class="meta-item"><i class="bi bi-geo-alt"></i> Location-Based</span>
+            <span class="meta-item"><i class="bi bi-car-front"></i> Vehicle Insights</span>
+            <span class="meta-item"><i class="bi bi-bar-chart"></i> Comparative View</span>
+          </div>
+        </div>
+        <div class="chart-content">
+          <div id="graph2">{{ graph2|safe }}</div>
+        </div>
+      </div>
+      
+      <!-- Graph 3: Cancellation Analysis -->
+      <div class="chart-container" id="graph3-container">
+        <div class="chart-header">
+          <h3 class="chart-title">Cancellation Analysis</h3>
+          <p class="chart-description">
+            Booking status comparison between Uber and Ola services including successful rides,
+            cancellations, and service reliability metrics.
+          </p>
+          <div class="chart-meta">
+            <span class="meta-item"><i class="bi bi-check-circle"></i> Success Rate</span>
+            <span class="meta-item"><i class="bi bi-x-circle"></i> Cancellation Stats</span>
+            <span class="meta-item"><i class="bi bi-shield"></i> Reliability Index</span>
+          </div>
+        </div>
+        <div class="chart-content">
+          <div id="graph3">{{ graph3|safe }}</div>
+        </div>
+      </div>
+      
+      <!-- Graph 4: Ride Distance Distribution -->
+      <div class="chart-container" id="graph4-container">
+        <div class="chart-header">
+          <h3 class="chart-title">Ride Distance Distribution</h3>
+          <p class="chart-description">
+            Distance categorization analysis for short, medium, and long rides across both platforms.
+            Understand travel patterns and distance preferences of customers.
+          </p>
+          <div class="chart-meta">
+            <span class="meta-item"><i class="bi bi-signpost"></i> Distance Categories</span>
+            <span class="meta-item"><i class="bi bi-speedometer"></i> Travel Patterns</span>
+            <span class="meta-item"><i class="bi bi-diagram-3"></i> Distribution Analysis</span>
+          </div>
+        </div>
+        <div class="chart-content">
+          <div id="graph4">{{ graph4|safe }}</div>
+        </div>
+      </div>
+      
+      <!-- Graph 5: Payment Method Analysis -->
+      <div class="chart-container" id="graph5-container">
+        <div class="chart-header">
+          <h3 class="chart-title">Payment Method Analysis</h3>
+          <p class="chart-description">
+            Booking value comparison across different payment methods and time periods.
+            Analyze customer payment preferences and transaction patterns.
+          </p>
+          <div class="chart-meta">
+            <span class="meta-item"><i class="bi bi-wallet"></i> Payment Methods</span>
+            <span class="meta-item"><i class="bi bi-currency-rupee"></i> Transaction Values</span>
+            <span class="meta-item"><i class="bi bi-graph-down"></i> Trend Analysis</span>
+          </div>
+        </div>
+        <div class="chart-content">
+          <div id="graph5">{{ graph5|safe }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Comparison -->
+<section class="comparison-section" style="background: var(--black);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Feature Matrix</div>
+      <h2 class="section-title">SERVICE <span class="accent">FEATURES</span></h2>
+    </div>
+    
+    <div class="features-table">
+      <div class="table-header">Core Features</div>
+      
+      <div class="feature-row">
+        <div class="feature-category">App Interface</div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+      </div>
+      
+      <div class="feature-row">
+        <div class="feature-category">Real-time Tracking</div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+      </div>
+      
+      <div class="feature-row">
+        <div class="feature-category">Multiple Payment Options</div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+      </div>
+      
+      <div class="feature-row">
+        <div class="feature-category">Safety Features</div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+      </div>
+      
+      <div class="feature-row">
+        <div class="feature-category">Premium Services</div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+      </div>
+      
+      <div class="feature-row">
+        <div class="feature-category">Outstation Rides</div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+        <div class="feature-cell"><i class="bi bi-check-circle-fill feature-check"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Detailed Analytics Links -->
+<section class="comparison-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Deep Dive</div>
+      <h2 class="section-title">DETAILED <span class="accent">ANALYTICS</span></h2>
+      <p style="color: rgba(255,255,255,0.55); max-width: 600px; margin: 0 auto;">
+        Explore comprehensive data analysis for each platform
+      </p>
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="chart-container text-center">
+          <div class="chart-title mb-4">Uber Detailed Analytics</div>
+          <p style="color: rgba(255,255,255,0.7); margin-bottom: 25px;">
+            In-depth analysis of Uber's performance metrics, ride patterns, and market trends
+          </p>
+          <a href="/uber" class="btn-book">View Uber Analytics</a>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="chart-container text-center">
+          <div class="chart-title mb-4">Ola Detailed Analytics</div>
+          <p style="color: rgba(255,255,255,0.7); margin-bottom: 25px;">
+            Comprehensive analysis of Ola's service data, customer behavior, and growth metrics
+          </p>
+          <a href="/ola" class="btn-book">View Ola Analytics</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>
+      &copy; 2025 <strong>Takci</strong>. All rights reserved.
+      &nbsp;|&nbsp;
+      <a href="#">Privacy Policy</a>
+      &nbsp;|&nbsp;
+      <a href="#">Terms of Service</a>
+    </p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Interactive Graph Switching Script -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Graph selector buttons
+        const graphButtons = document.querySelectorAll('.btn-graph');
+        const chartContainers = document.querySelectorAll('.chart-container');
+        
+        // Add click event to all graph buttons
+        graphButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            const targetGraph = this.getAttribute('data-graph');
+            
+            // Remove active class from all buttons and containers
+            graphButtons.forEach(btn => btn.classList.remove('active'));
+            chartContainers.forEach(container => container.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Show the corresponding chart container
+            const targetContainer = document.getElementById(targetGraph + '-container');
+            if (targetContainer) {
+              targetContainer.classList.add('active');
+              
+              // Force chart redraw/resize after showing
+              setTimeout(() => {
+                const plotlyDiv = targetContainer.querySelector('.js-plotly-plot');
+                if (plotlyDiv && typeof Plotly !== 'undefined') {
+                  Plotly.Plots.resize(plotlyDiv);
+                }
+              }, 100);
+            }
+            
+            // Add ripple effect
+            createRippleEffect(this);
+          });
+        });
+        
+        // Create ripple effect on button click
+        function createRippleEffect(button) {
+          const ripple = document.createElement('span');
+          ripple.classList.add('ripple');
+          button.appendChild(ripple);
+          
+          setTimeout(() => {
+            ripple.remove();
+          }, 600);
+        }
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+          if (e.key >= '1' && e.key <= '5') {
+            const index = parseInt(e.key) - 1;
+            if (graphButtons[index]) {
+              graphButtons[index].click();
+            }
+          }
+        });
+        
+        // Add hover effects to chart containers
+        chartContainers.forEach(container => {
+          container.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px)';
+          });
+          
+          container.addEventListener('mouseleave', function() {
+            if (!this.classList.contains('active')) {
+              this.style.transform = 'translateY(0)';
+            }
+          });
+        });
+        
+        // Initialize with first graph
+        if (graphButtons.length > 0) {
+          graphButtons[0].classList.add('active');
+          if (chartContainers.length > 0) {
+            chartContainers[0].classList.add('active');
+          }
+        }
+        
+        // Handle window resize to ensure charts fit properly
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+          clearTimeout(resizeTimeout);
+          resizeTimeout = setTimeout(function() {
+            const activeContainer = document.querySelector('.chart-container.active');
+            if (activeContainer) {
+              const plotlyDiv = activeContainer.querySelector('.js-plotly-plot');
+              if (plotlyDiv && typeof Plotly !== 'undefined') {
+                Plotly.Plots.resize(plotlyDiv);
+              }
+            }
+          }, 250);
+        });
+      });
+    </script>
+  </body>
+</html>

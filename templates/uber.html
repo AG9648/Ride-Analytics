@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber Analytics - Takci</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --yellow: #FFD600;
+      --yellow-dark: #F5C200;
+      --black: #0D0D0D;
+      --dark: #1A1A1A;
+      --white: #FFFFFF;
+      --text-muted: #999;
+      --uber-black: #000000;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 8px 0;
+    }
+    .top-bar .tb-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .info-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+    .top-bar .info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .info-item a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--black) !important;
+      padding: 0;
+      border-bottom: 3px solid var(--yellow);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+    .navbar-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 0.08em;
+      color: var(--yellow) !important;
+      line-height: 1;
+    }
+    .navbar-brand span { color: var(--white); }
+
+    .navbar-nav .nav-link {
+      color: var(--white) !important;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 28px 14px !important;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 14px; right: 14px;
+      height: 3px;
+      background: var(--yellow);
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+    .navbar-nav .nav-link:hover { color: var(--yellow) !important; }
+    .navbar-nav .nav-link:hover::after { transform: scaleX(1); }
+    .navbar-nav .nav-link.active {
+      color: var(--yellow) !important;
+    }
+    .navbar-nav .nav-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .navbar-toggler { border-color: var(--yellow); }
+    .navbar-toggler-icon { filter: invert(1); }
+
+    .btn-book {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: none;
+      padding: 12px 24px;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
+    .btn-book:hover {
+      background: var(--yellow-dark);
+      color: var(--black);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 60vh;
+      background: linear-gradient(160deg, var(--black) 55%, var(--yellow) 55%);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 100px 0 60px;
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 40px; height: 2px;
+      background: var(--yellow);
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    .hero-title .accent { color: var(--uber-black); }
+
+    /* Analytics Section */
+    .analytics-section {
+      background: var(--dark);
+      padding: 80px 0;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .section-label::before {
+      content: '';
+      width: 36px; height: 2px;
+      background: var(--yellow);
+      display: inline-block;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: 0.05em;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+    .section-title .accent { color: var(--uber-black); }
+
+    /* Chart Container */
+    .chart-container {
+      background: #222;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      padding: 25px;
+      margin-bottom: 40px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .chart-container:hover {
+      transform: translateY(-4px);
+      border-color: var(--uber-black);
+    }
+    .chart-header {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .chart-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      color: var(--white);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .chart-description {
+      color: rgba(255,255,255,0.7);
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    footer {
+      background: #111;
+      padding: 24px 0;
+      border-top: 3px solid var(--yellow);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    footer a { color: var(--yellow); text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .hero { padding: 80px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="container">
+    <div class="tb-inner">
+      <div class="info-items">
+        <div class="info-item">
+          <i class="bi bi-clock-fill"></i>
+          <span>Mon – Fri &nbsp;|&nbsp; 8:00am – 10:00pm</span>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-envelope-fill"></i>
+          <a href="mailto:info@takci.com">info@takci.com</a>
+        </div>
+      </div>
+      <div class="info-item">
+        <i class="bi bi-telephone-fill"></i>
+        <span>+256 2456 36547</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/">TAK<span>CI</span></a>
+
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about">About Us</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Dashboard
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown" style="background: var(--dark); border-color: var(--yellow);">
+              <li><a class="dropdown-item" href="/dashboard" style="color: var(--white); font-weight: 500;">Overview</a></li>
+              <li><a class="dropdown-item" href="/ola" style="color: var(--white); font-weight: 500;">Ola Analytics</a></li>
+              <li><a class="dropdown-item" href="/uber" style="color: var(--white); font-weight: 500;">Uber Analytics</a></li>
+              <li><a class="dropdown-item" href="/Comparison" style="color: var(--white); font-weight: 500;">Comparison</a></li>
+              <li><a class="dropdown-item" href="/3dmap" style="color: var(--white); font-weight: 500;">3D Map</a></li>
+            </ul>
+          </li>
+        </ul>
+        <a href="/Sign_in" class="btn-book ms-lg-3">Sign In</a>
+        <a href="/Sign_up" class="btn-book ms-lg-3">Sign Up</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <div class="hero-eyebrow">Data Insights</div>
+        <h1 class="hero-title">UBER <span class="accent">ANALYTICS</span></h1>
+        <p class="lead" style="color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto;">
+          Comprehensive analysis of Uber ride-hailing data and performance metrics
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Analytics Section -->
+<section class="analytics-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Performance Analysis</div>
+      <h2 class="section-title">UBER DATA <span class="accent">INSIGHTS</span></h2>
+    </div>
+
+    <!-- Graph 1: Hourly Demand Trend -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3 class="chart-title">Hourly Demand Trend</h3>
+        <p class="chart-description">
+          Analysis of ride demand patterns throughout the day, showing peak hours and usage trends.
+          Clear peaks during office commute hours confirm strong demand during rush periods.
+        </p>
+      </div>
+      <div>{{ graph1|safe }}</div>
+    </div>
+
+    <!-- Graph 2: Pickup vs Drop Analysis -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3 class="chart-title">Pickup Location Analysis</h3>
+        <p class="chart-description">
+          Comparison of pickup locations across different vehicle types. Auto and Mini dominate requests,
+          showing customer preference for affordable and quick transport.
+        </p>
+      </div>
+      <div>{{ graph2|safe }}</div>
+    </div>
+
+    <!-- Graph 3: Cancellation Analysis -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3 class="chart-title">Cancellation Patterns</h3>
+        <p class="chart-description">
+          Analysis of booking status patterns including cancellations. Driver cancellations are slightly higher,
+          but overall most rides are successful, showing dependable service.
+        </p>
+      </div>
+      <div>{{ graph3|safe }}</div>
+    </div>
+
+    <!-- Graph 4: Ride Distance Distribution -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3 class="chart-title">Ride Distance Analysis</h3>
+        <p class="chart-description">
+          Distribution of ride distances showing that short trips under 5 km are most common,
+          while long trips above 10 km are rare. Confirms Uber is mainly used for short local journeys.
+        </p>
+      </div>
+      <div>{{ graph4|safe }}</div>
+    </div>
+
+    <!-- Graph 5: Booking Value vs Time -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h3 class="chart-title">Payment Method Analysis</h3>
+        <p class="chart-description">
+          Examination of payment methods showing that Cash, UPI, and Card payments are almost equally popular,
+          while Wallet payments are less common. Customers balance between traditional and digital payments.
+        </p>
+      </div>
+      <div>{{ graph5|safe }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>
+      &copy; 2025 <strong>Takci</strong>. All rights reserved.
+      &nbsp;|&nbsp;
+      <a href="#">Privacy Policy</a>
+      &nbsp;|&nbsp;
+      <a href="#">Terms of Service</a>
+    </p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bright Cesium Globe</title>
+
+    <!-- Cesium CDN -->
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background: white;
+        }
+        #cesiumContainer {
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+
+<div id="cesiumContainer"></div>
+
+<script>
+    // Create viewer with LIGHT imagery
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+        terrain: Cesium.Terrain.fromWorldTerrain(),
+        imageryProvider: new Cesium.IonImageryProvider({ assetId: 2 }), // Light map
+        baseLayerPicker: false
+    });
+
+    // 🌞 Make UI bright
+    viewer.scene.globe.enableLighting = false;
+    viewer.scene.backgroundColor = Cesium.Color.WHITE;
+    viewer.scene.skyBox.show = false;
+    viewer.scene.skyAtmosphere.show = true;
+    viewer.scene.globe.showGroundAtmosphere = true;
+
+    // ✈️ Fly to India
+    viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(78.9629, 20.5937, 20000000)
+    });
+
+    // 📍 Add marker (Lucknow)
+    viewer.entities.add({
+        name: "Lucknow",
+        position: Cesium.Cartesian3.fromDegrees(80.9462, 26.8467),
+        point: {
+            pixelSize: 10,
+            color: Cesium.Color.RED
+        },
+        label: {
+            text: "Lucknow",
+            font: "14px sans-serif",
+            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+            outlineWidth: 2,
+            verticalOrigin: Cesium.VerticalOrigin.BOTTOM
+        }
+    });
+</script>
+
+</body>
+</html>

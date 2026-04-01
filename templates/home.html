@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Takci – Fast & Affordable Taxi Service</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ══════════════════════════════
+       CSS VARIABLES
+    ══════════════════════════════ */
+    :root {
+      --yellow: #FFD600;
+      --yellow-dark: #F5C200;
+      --black: #0D0D0D;
+      --dark: #1A1A1A;
+      --white: #FFFFFF;
+      --text-muted: #999;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════
+       TOP BAR
+    ══════════════════════════════ */
+    .top-bar {
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 8px 0;
+    }
+
+    .top-bar .tb-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-bar .info-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .top-bar .info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-bar .info-item a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ══════════════════════════════
+       NAVBAR
+    ══════════════════════════════ */
+    .navbar {
+      background: var(--black) !important;
+      padding: 0;
+      border-bottom: 3px solid var(--yellow);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    .navbar-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 0.08em;
+      color: var(--yellow) !important;
+      line-height: 1;
+    }
+
+    .navbar-brand span {
+      color: var(--white);
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--white) !important;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 28px 14px !important;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 14px;
+      right: 14px;
+      height: 3px;
+      background: var(--yellow);
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: var(--yellow) !important;
+    }
+
+    .navbar-nav .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .navbar-toggler {
+      border-color: var(--yellow);
+    }
+
+    .navbar-toggler-icon {
+      filter: invert(1);
+    }
+
+    .btn-book {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: none;
+      padding: 12px 24px;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-book:hover {
+      background: var(--yellow-dark);
+      color: var(--black);
+      transform: translateY(-1px);
+    }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero {
+      min-height: 92vh;
+      background: var(--black);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Yellow diagonal slice */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -10%;
+      width: 55%;
+      height: 100%;
+      background: var(--yellow);
+      clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+
+    /* Dot-grid overlay on yellow slice */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -10%;
+      width: 55%;
+      height: 100%;
+      clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%);
+      background-image: radial-gradient(circle, rgba(0, 0, 0, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+      z-index: 1;
+    }
+
+    .hero .container {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── Hero Text ── */
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 40px;
+      height: 2px;
+      background: var(--yellow);
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .hero-title .accent {
+      color: var(--yellow);
+    }
+
+    .hero-subtitle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 22px;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.75;
+      max-width: 420px;
+      margin-bottom: 36px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-hero {
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      padding: 15px 32px;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary-hero:hover {
+      background: var(--white);
+      color: var(--black);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-hero {
+      background: transparent;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      padding: 13px 30px;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline-hero:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      transform: translateY(-2px);
+    }
+
+    /* ── Taxi image ── */
+    .hero-image-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 500px;
+    }
+
+    .hero-taxi {
+      width: 100%;
+      max-width: 620px;
+      object-fit: contain;
+      filter: drop-shadow(-24px 20px 40px rgba(0, 0, 0, 0.55));
+      animation: float 4s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-14px);
+      }
+    }
+
+    /* ══════════════════════════════
+       STATS STRIP
+    ══════════════════════════════ */
+    .stats-strip {
+      background: var(--yellow);
+    }
+
+    .stats-strip .stats-inner {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      flex: 1 1 25%;
+      text-align: center;
+      padding: 28px 16px;
+      border-right: 2px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+    }
+
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      color: var(--black);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(0, 0, 0, 0.6);
+      margin-top: 4px;
+    }
+
+    /* ══════════════════════════════
+       SERVICES SECTION
+    ══════════════════════════════ */
+    .services-section {
+      background: var(--dark);
+      padding: 90px 0;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 36px;
+      height: 2px;
+      background: var(--yellow);
+      display: inline-block;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      letter-spacing: 0.05em;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+
+    .section-title .accent {
+      color: var(--yellow);
+    }
+
+    .section-desc {
+      color: rgba(255, 255, 255, 0.55);
+      max-width: 480px;
+      line-height: 1.75;
+      margin-bottom: 48px;
+    }
+
+    .service-card {
+      background: #222;
+      border: 1px solid #2e2e2e;
+      border-radius: 4px;
+      padding: 36px 28px;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--yellow);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--yellow);
+    }
+
+    .service-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .service-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--yellow);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      color: var(--black);
+    }
+
+    .service-card h5 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    .service-card p {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.5);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    footer {
+      background: #111;
+      padding: 24px 0;
+      border-top: 3px solid var(--yellow);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--yellow);
+      text-decoration: none;
+    }
+
+    /* ══════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .d1 {
+      animation-delay: 0.1s;
+    }
+
+    .d2 {
+      animation-delay: 0.25s;
+    }
+
+    .d3 {
+      animation-delay: 0.4s;
+    }
+
+    .d4 {
+      animation-delay: 0.55s;
+    }
+
+    .d5 {
+      animation-delay: 0.7s;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 991px) {
+
+      .hero::before,
+      .hero::after {
+        display: none;
+      }
+
+      .hero {
+        background: linear-gradient(160deg, var(--black) 55%, var(--yellow) 55%);
+        min-height: auto;
+        padding: 60px 0 40px;
+      }
+
+      .hero-image-wrap {
+        height: 280px;
+        margin-top: 40px;
+      }
+
+      .navbar-nav .nav-link {
+        padding: 12px 14px !important;
+      }
+
+      .navbar-nav .nav-link::after {
+        display: none;
+      }
+
+      .stat-item {
+        flex: 1 1 50%;
+      }
+    }
+
+    @media (max-width: 575px) {
+      .hero-title {
+        font-size: 3rem;
+      }
+
+      .top-bar .info-items {
+        gap: 10px;
+        font-size: 0.7rem;
+      }
+
+      .stat-item {
+        flex: 1 1 100%;
+        border-right: none;
+        border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-item:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════
+     TOP BAR
+════════════════════════════════ -->
+  <div class="top-bar">
+    <div class="container">
+      <div class="tb-inner">
+        <div class="info-items">
+          <div class="info-item">
+            <i class="bi bi-clock-fill"></i>
+            <span>Mon – Fri &nbsp;|&nbsp; 8:00am – 10:00pm</span>
+          </div>
+          <div class="info-item">
+            <i class="bi bi-envelope-fill"></i>
+            <a href="mailto:info@takci.com">info@takci.com</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="bi bi-telephone-fill"></i>
+          <span>+256 2456 36547</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+     NAVBAR
+════════════════════════════════ -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#">TAK<span>CI</span></a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about">About Us</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Dashboard
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown" style="background: var(--dark); border-color: var(--yellow);">
+              <li><a class="dropdown-item" href="/dashboard" style="color: var(--white); font-weight: 500;">Overview</a></li>
+              <li><a class="dropdown-item" href="/ola" style="color: var(--white); font-weight: 500;">Ola Analytics</a></li>
+              <li><a class="dropdown-item" href="/uber" style="color: var(--white); font-weight: 500;">Uber Analytics</a></li>
+              <li><a class="dropdown-item" href="/Comparison" style="color: var(--white); font-weight: 500;">Comparison</a></li>
+              <li><a class="dropdown-item" href="/3dmap" style="color: var(--white); font-weight: 500;">3D Map</a></li>
+            </ul>
+          </li>
+        </ul>
+        <a href="/Sign_in" class="btn-book ms-lg-3">Sign In</a>
+        <a href="/Sign_up" class="btn-book ms-lg-3">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════
+     HERO
+════════════════════════════════ -->
+  <section class="hero">
+    <div class="container">
+      <div class="row align-items-center gy-4 justify-content-between">
+
+        <!-- Text -->
+        <div class="col-lg-5">
+          <div class="hero-eyebrow fade-up d1">Ride With Confidence</div>
+          <h1 class="hero-title fade-up d2">WELCOME<br>TO <span class="accent">TAKCI</span></h1>
+          <p class="hero-subtitle fade-up d3">Fast &amp; Affordable Taxi Service!</p>
+          <p class="hero-desc fade-up d4">
+            Online ride‑hailing platforms like Uber and Ola have transformed urban mobility by offering fast, reliable,
+            and affordable transport options. Instead of traditional taxi booking, users can now request rides instantly
+            through mobile apps, track drivers in real‑time, and pay digitally.
+
+          </p>
+          <div class="hero-actions fade-up d5">
+            <a href="#" class="btn-primary-hero">Discover More</a>
+            <a href="#" class="btn-outline-hero">Our Services</a>
+          </div>
+        </div>
+
+        <!-- Taxi Image -->
+        <div class="col-lg-7 d-flex justify-content-center align-items-center">
+          <div class="hero-image-wrap fade-up d3"
+            style="width:100%;display:flex;justify-content:center;align-items:center;height:480px;padding-left:40px;">
+            <svg class="hero-taxi" style="width:100%;max-width:580px;" viewBox="0 0 620 320"
+              xmlns="http://www.w3.org/2000/svg" aria-label="Yellow Taxi">
+              <ellipse cx="310" cy="308" rx="240" ry="12" fill="rgba(0,0,0,0.28)" />
+              <rect x="60" y="170" width="500" height="118" rx="14" fill="#1a1a1a" />
+              <path d="M172 170 Q197 106 248 100 L372 100 Q423 106 448 170 Z" fill="#1a1a1a" />
+              <path d="M190 168 Q207 118 250 112 L296 112 L296 168 Z" fill="#AEE4FF" opacity="0.88" />
+              <path d="M324 112 L370 112 Q413 118 430 168 L324 168 Z" fill="#AEE4FF" opacity="0.88" />
+              <rect x="308" y="112" width="13" height="56" rx="3" fill="#1a1a1a" />
+              <rect x="60" y="207" width="500" height="20" fill="#FFD600" opacity="0.15" />
+              <line x1="222" y1="172" x2="222" y2="286" stroke="#FFD600" stroke-width="2" opacity="0.25" />
+              <line x1="398" y1="172" x2="398" y2="286" stroke="#FFD600" stroke-width="2" opacity="0.25" />
+              <rect x="294" y="226" width="26" height="7" rx="3.5" fill="#FFD600" opacity="0.9" />
+              <rect x="472" y="226" width="26" height="7" rx="3.5" fill="#FFD600" opacity="0.9" />
+              <rect x="48" y="256" width="32" height="26" rx="6" fill="#333" />
+              <rect x="540" y="256" width="32" height="26" rx="6" fill="#333" />
+              <rect x="57" y="200" width="44" height="22" rx="5" fill="#fffde0" />
+              <rect x="59" y="202" width="40" height="18" rx="4" fill="#fff9a0" />
+              <rect x="519" y="200" width="44" height="22" rx="5" fill="#ff3333" />
+              <rect x="521" y="202" width="40" height="18" rx="4" fill="#ff6666" />
+              <circle cx="168" cy="290" r="43" fill="#1a1a1a" />
+              <circle cx="168" cy="290" r="30" fill="#2e2e2e" />
+              <circle cx="168" cy="290" r="15" fill="#cccccc" />
+              <circle cx="168" cy="290" r="5" fill="#1a1a1a" />
+              <circle cx="452" cy="290" r="43" fill="#1a1a1a" />
+              <circle cx="452" cy="290" r="30" fill="#2e2e2e" />
+              <circle cx="452" cy="290" r="15" fill="#cccccc" />
+              <circle cx="452" cy="290" r="5" fill="#1a1a1a" />
+              <rect x="268" y="80" width="84" height="28" rx="5" fill="#0D0D0D" />
+              <text x="310" y="99" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="15"
+                font-weight="900" fill="#FFD600" letter-spacing="4">TAXI</text>
+              <rect x="60" y="244" width="16" height="13" fill="#0D0D0D" />
+              <rect x="76" y="244" width="16" height="13" fill="#ffffff" />
+              <rect x="92" y="244" width="16" height="13" fill="#0D0D0D" />
+              <rect x="108" y="244" width="16" height="13" fill="#ffffff" />
+              <rect x="124" y="244" width="16" height="13" fill="#0D0D0D" />
+              <rect x="140" y="244" width="16" height="13" fill="#ffffff" />
+              <rect x="448" y="244" width="16" height="13" fill="#0D0D0D" />
+              <rect x="464" y="244" width="16" height="13" fill="#ffffff" />
+              <rect x="480" y="244" width="16" height="13" fill="#0D0D0D" />
+              <rect x="496" y="244" width="16" height="13" fill="#ffffff" />
+              <rect x="512" y="244" width="16" height="13" fill="#0D0D0D" />
+              <rect x="528" y="244" width="16" height="13" fill="#ffffff" />
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════
+     STATS STRIP
+════════════════════════════════ -->
+  <div class="stats-strip">
+    <div class="container">
+      <div class="stats-inner">
+        <div class="stat-item">
+          <div class="stat-number">12K+</div>
+          <div class="stat-label">Happy Riders</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">98%</div>
+          <div class="stat-label">On-Time Rate</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">250+</div>
+          <div class="stat-label">Licensed Drivers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+     SERVICES SECTION
+════════════════════════════════ -->
+  <section class="services-section">
+    <div class="container">
+      <div class="section-label">What We Offer</div>
+      <h2 class="section-title">OUR PREMIUM <span class="accent">SERVICES</span></h2>
+      <p class="section-desc">
+        We offer a wide range of professional taxi services designed to get you
+        where you need to go — safely, quickly, and affordably.
+      </p>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <h5>Express City Rides</h5>
+            <p>Fast, reliable rides within the city. Track your driver in real time and arrive on schedule.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-airplane-fill"></i></div>
+            <h5>Airport Transfers</h5>
+            <p>Stress-free airport pickups and drop-offs. Flight tracking included so we're always on time.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-briefcase-fill"></i></div>
+            <h5>Corporate Travel</h5>
+            <p>Professional rides for business travellers. Invoiced billing, clean vehicles, suited drivers.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-moon-stars-fill"></i></div>
+            <h5>Night Service</h5>
+            <p>Safe and dependable late-night transportation available around the clock, every day.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-people-fill"></i></div>
+            <h5>Group Rides</h5>
+            <p>Spacious vehicles for larger groups. Perfect for events, tours, or group commutes.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <h5>Outstation Trips</h5>
+            <p>Comfortable long-distance travel to nearby cities and destinations at affordable rates.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+  </section>
+
+  <!-- ════════════════════════════════
+     FOOTER
+════════════════════════════════ -->
+  <footer>
+    <div class="container">
+      <p>
+        &copy; 2025 <strong>Takci</strong>. All rights reserved.
+        &nbsp;|&nbsp;
+        <a href="#">Privacy Policy</a>
+        &nbsp;|&nbsp;
+        <a href="#">Terms of Service</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
